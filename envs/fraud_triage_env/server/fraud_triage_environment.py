@@ -134,7 +134,7 @@ class FraudTriageEnvironment(
             self._current_txn = self._generator.sample()
 
         txn = self._current_txn
-        return FraudTriageObservation(
+        observation = FraudTriageObservation(
             transaction_id=txn.transaction_id,
             amount=txn.amount,
             merchant_category=txn.merchant_category,
@@ -153,6 +153,9 @@ class FraudTriageEnvironment(
                 "cumulative_reward": self._state.cumulative_reward,
             },
         )
+        if done:
+            observation.legal_actions = []
+        return observation
 
     @property
     def state(self) -> FraudTriageState:
