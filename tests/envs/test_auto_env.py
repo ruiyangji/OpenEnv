@@ -1236,12 +1236,14 @@ class TestLocalServerIntegration:
         from echo_env import EchoEnv
 
         # Connect to local server
-        with EchoEnv(base_url=local_echo_server) as env:
+        with EchoEnv(base_url=local_echo_server).sync() as env:
             # Reset
             result = env.reset()
             assert result is not None
 
             print(f"✅ Connected to local server at {local_echo_server}")
+
+            assert "echo_message" in {tool.name for tool in env.list_tools()}
 
             # Send message using call_tool
             result = env.call_tool("echo_message", message="Hello local server!")
@@ -1256,7 +1258,7 @@ class TestLocalServerIntegration:
         """Test multiple steps on local server."""
         from echo_env import EchoEnv
 
-        with EchoEnv(base_url=local_echo_server) as env:
+        with EchoEnv(base_url=local_echo_server).sync() as env:
             env.reset()
 
             messages = ["First message", "Second message", "Third message"]
