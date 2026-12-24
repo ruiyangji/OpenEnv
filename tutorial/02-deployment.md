@@ -25,18 +25,18 @@ This means a single Space deployment gives you all the components you need to us
 When you deploy to HF Spaces, your environment runs as a server. The client connects via **WebSocket** (`/ws`) for a persistent session:
 
 ```python
-from echo_env import EchoEnv, EchoAction
+from echo_env import EchoEnv
 
 # Connect directly to the running Space (WebSocket under the hood)
 # Async (recommended):
 async with EchoEnv(base_url="https://openenv-echo-env.hf.space") as client:
     result = await client.reset()
-    result = await client.step(EchoAction(message="Hello"))
+    result = await client.call_tool("echo_message", message="Hello")
 
 # Sync:
-with EchoEnv(base_url="https://openenv-echo-env.hf.space") as client:
+with EchoEnv(base_url="https://openenv-echo-env.hf.space").sync() as client:
     result = client.reset()
-    result = client.step(EchoAction(message="Hello"))
+    result = client.call_tool("echo_message", message="Hello")
 ```
 
 **Endpoints available:**
@@ -69,18 +69,12 @@ Every Space is a Git repository. OpenEnv environments include a `pyproject.toml`
 pip install git+https://huggingface.co/spaces/openenv/echo-env
 ```
 
-This installs:
-- **Client class** (`EchoEnv`) — Handles HTTP/WebSocket communication
-- **Models** (`EchoAction`, `EchoObservation`) — Typed action and observation classes
-- **Utilities** — Any helper functions the environment provides
-
-**After installation:**
+The package includes `EchoEnv`, the WebSocket client. Echo uses MCP tools instead of an environment-specific action model. For a lower-level call, the package exports `CallToolAction`:
 
 ```python
-from envs.echo_env import EchoEnv, EchoAction, EchoObservation
+from echo_env import CallToolAction
 
-# Now you have typed classes for the environment
-action = EchoAction(message="Hello")
+action = CallToolAction(tool_name="echo_message", arguments={"message": "Hello"})
 ```
 
 ### 3. Registry: Docker container image
@@ -113,7 +107,7 @@ docker run -d -p 8001:8000 registry.hf.space/openenv-echo-env:latest
 
 ```python
 import asyncio
-from echo_env import EchoEnv, EchoAction
+from echo_env import EchoEnv
 
 async def main():
     # Development: connect to remote Space
@@ -133,7 +127,7 @@ async def main():
 asyncio.run(main())
 
 # Sync usage:
-with EchoEnv(base_url="http://localhost:8001") as client:
+with EchoEnv(base_url="http://localhost:8001").sync() as client:
     result = client.reset()
 ```
 
@@ -225,14 +219,14 @@ docker run -d --name my-env -p 8000:8000 my-env:latest
 
 ```python
 import asyncio
-from echo_env import EchoEnv, EchoAction
+from echo_env import EchoEnv
 
 async def main():
     # Async usage (recommended)
     async with EchoEnv(base_url="http://localhost:8000") as client:
         result = await client.reset()
-        result = await client.step(EchoAction(message="Hello"))
-        print(result.observation)
+        result = await client.call_tool("echo_message", message="Hello")
+        print(result)
 
     # From Docker image
     client = await EchoEnv.from_docker_image("<local_docker_image>")
@@ -243,10 +237,10 @@ async def main():
 asyncio.run(main())
 
 # Sync usage
-with EchoEnv(base_url="http://localhost:8000") as client:
+with EchoEnv(base_url="http://localhost:8000").sync() as client:
     result = client.reset()
-    result = client.step(EchoAction(message="Hello"))
-    print(result.observation)
+    result = client.call_tool("echo_message", message="Hello")
+    print(result)
 ```
 
 ### Container Lifecycle
@@ -406,22 +400,22 @@ Now connect to your local instance:
 
 ```python
 import asyncio
-from echo_env import EchoEnv, EchoAction
+from echo_env import EchoEnv
 
 # Async (recommended)
 async def main():
     async with EchoEnv(base_url="http://localhost:7860") as env:
         result = await env.reset()
         print(result.observation)
-        result = await env.step(EchoAction(message="Hello"))
-        print(result.observation)
+        result = await env.call_tool("echo_message", message="Hello")
+        print(result)
 
 asyncio.run(main())
 
 # Sync
-with EchoEnv(base_url="http://localhost:7860") as env:
+with EchoEnv(base_url="http://localhost:7860").sync() as env:
     result = env.reset()
     print(result.observation)
-    result = env.step(EchoAction(message="Hello"))
-    print(result.observation)
+    result = env.call_tool("echo_message", message="Hello")
+    print(result)
 ```
