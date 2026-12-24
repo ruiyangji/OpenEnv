@@ -58,7 +58,7 @@ class EchoEnvironment(MCPEnvironment):
     Example using MCPToolClient:
         >>> from openenv.core.mcp_client import MCPToolClient
         >>>
-        >>> with MCPToolClient(base_url="http://localhost:8000") as env:
+        >>> with MCPToolClient(base_url="http://localhost:8000").sync() as env:
         ...     env.reset()
         ...     tools = env.list_tools()
         ...     print([t.name for t in tools])
