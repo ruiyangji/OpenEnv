@@ -104,7 +104,8 @@ class MazeEnvironment(Environment[MazeAction, MazeObservation, MazeState]):
 
         Args:
             seed (`int`, *optional*):
-                Random seed for environment initialization.
+                Accepted for API compatibility. The maze is deterministic,
+                so resetting does not use or change a random stream.
             start_cell (`tuple[int, int]` or `list[int]`, *optional*):
                 Starting cell (col, row) for the agent. A JSON reset request
                 sends it as a `[col, row]` list.
@@ -114,9 +115,6 @@ class MazeEnvironment(Environment[MazeAction, MazeObservation, MazeState]):
         Returns:
             MazeObservation with initial maze state
         """
-        if seed is not None:
-            np.random.seed(seed)
-
         # Maze compares cells as tuples, and JSON delivers a list.
         self.env.reset(
             self._start_cell
