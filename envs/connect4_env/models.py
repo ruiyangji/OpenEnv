@@ -13,7 +13,7 @@ via the OpenEnv interface.
 
 from __future__ import annotations
 
-from typing import Any, Dict, List
+from typing import List
 
 from openenv.core.env_server import Action, Observation, State
 from pydantic import Field
@@ -36,10 +36,12 @@ class Connect4Observation(Observation):
 
     Attributes:
         board: The current board as a 2D list (6 rows x 7 columns).
-               1 = current player, -1 = opponent, 0 = empty.
+               1 = first player, -1 = second player, 0 = empty. Board values
+            do not change perspective when the turn changes.
         legal_actions: List of column indices that are valid moves.
         done: Whether the game is over.
         reward: Reward for the last action.
+        metadata: Includes `next_player` (1 or -1), the player to move.
     """
 
     board: List[List[int]] = Field(default_factory=list)

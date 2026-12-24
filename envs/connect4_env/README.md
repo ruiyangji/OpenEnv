@@ -50,8 +50,13 @@ Invalid moves (out-of-range or full column) result in a reward of `-1` and end t
 
 | Field | Type | Description |
 |-------|------|-------------|
-| `board` | `list[list[int]]` | 6×7 grid — `1` = current player, `-1` = opponent, `0` = empty |
+| `board` | `list[list[int]]` | 6×7 grid: `1` = first player, `-1` = second player, `0` = empty |
 | `legal_actions` | `list[int]` | Column indices that are valid moves |
+| `metadata["next_player"]` | `int` | Player to move, `1` or `-1` |
+
+Board values stay fixed when turns alternate. A policy that needs a
+current-player view can multiply each cell by `metadata["next_player"]`: its
+own pieces become `1`, and the other player's pieces become `-1`.
 
 ## Rewards
 
