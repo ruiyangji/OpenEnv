@@ -41,6 +41,7 @@ def test_each_decision_scores_hidden_label_and_updates_one_counter(
         expected -= 0.1
     assert observation.reward == pytest.approx(expected)
     assert observation.done
+    assert observation.legal_actions == []
     assert env.state.cumulative_reward == pytest.approx(expected)
     assert env.state.step_count == 1
     assert env.state.true_positives == int(bool(fraud_rate) and flags)
@@ -111,6 +112,9 @@ def test_websocket_reset_step_and_state_match_client_parsers():
                 result = parser._parse_result(response["data"])
                 assert result.done is done
                 assert result.observation.done is done
+                assert result.observation.legal_actions == (
+                    [] if done else [0, 1, 2, 3]
+                )
                 assert result.observation.reward == result.reward
             ws.send_json({"type": "state"})
             response = ws.receive_json()

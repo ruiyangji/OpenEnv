@@ -70,8 +70,8 @@ class FraudTriageObservation(Observation):
         cross_border: Whether the transaction crosses a national border.
         hour_of_day: Hour (0-23) the transaction occurred, local to the account.
         account_age_days: Age of the account in days.
-        legal_actions: The list of valid TriageDecision values (always all four
-            here, but included for interface consistency with other envs).
+        legal_actions: All four TriageDecision values while the episode is
+            active; empty once the episode ends.
         done: Whether the episode (transaction stream) has ended.
         reward: Reward for the last action.
     """
