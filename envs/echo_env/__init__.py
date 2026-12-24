@@ -14,7 +14,7 @@ This environment exposes all functionality through MCP tools:
 Example:
     >>> from echo_env import EchoEnv
     >>>
-    >>> with EchoEnv(base_url="http://localhost:8000") as env:
+    >>> with EchoEnv(base_url="http://localhost:8000").sync() as env:
     ...     env.reset()
     ...     tools = env.list_tools()
     ...     result = env.call_tool("echo_message", message="Hello!")

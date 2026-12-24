@@ -11,7 +11,7 @@ This module provides the client for connecting to an Echo Environment server.
 EchoEnv extends MCPToolClient to provide tool-calling style interactions.
 
 Example:
-    >>> with EchoEnv(base_url="http://localhost:8000") as env:
+    >>> with EchoEnv(base_url="http://localhost:8000").sync() as env:
     ...     env.reset()
     ...
     ...     # Discover tools
@@ -42,7 +42,7 @@ class EchoEnv(MCPToolClient):
 
     Example:
         >>> # Connect to a running server
-        >>> with EchoEnv(base_url="http://localhost:8000") as env:
+        >>> with EchoEnv(base_url="http://localhost:8000").sync() as env:
         ...     env.reset()
         ...
         ...     # List available tools
@@ -60,7 +60,7 @@ class EchoEnv(MCPToolClient):
 
     Example with Docker:
         >>> # Automatically start container and connect
-        >>> env = EchoEnv.from_docker_image("echo-env:latest")
+        >>> env = EchoEnv.from_docker_image("echo-env:latest").sync()
         >>> try:
         ...     env.reset()
         ...     tools = env.list_tools()
@@ -70,7 +70,7 @@ class EchoEnv(MCPToolClient):
 
     Example with HuggingFace Space:
         >>> # Run from HuggingFace Space
-        >>> env = EchoEnv.from_env("openenv/echo-env")
+        >>> env = EchoEnv.from_env("openenv/echo-env").sync()
         >>> try:
         ...     env.reset()
         ...     result = env.call_tool("echo_message", message="Hello!")
