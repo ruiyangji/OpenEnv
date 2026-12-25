@@ -1235,25 +1235,19 @@ class EventManager:
                     logger.warning(f"Invalid page token: {page_token}, error: {e}")
                     offset = 0
 
-            # Get calendar and check basic access, optionally filtering by timezone
-            calendar_query = session.query(Calendar).filter(
-                Calendar.calendar_id == calendar_id
-            )
-
-            # Add timezone filter if provided
+            # Validate the requested response timezone. It does not select the
+            # calendar: any calendar can be listed in any timezone.
             if time_zone:
-                # Validate timezone
                 self._validate_timezone(time_zone)
-                calendar_query = calendar_query.filter(Calendar.time_zone == time_zone)
 
-            calendar = calendar_query.first()
+            # Get calendar and check basic access
+            calendar = (
+                session.query(Calendar)
+                .filter(Calendar.calendar_id == calendar_id)
+                .first()
+            )
             if not calendar:
-                if time_zone:
-                    raise ValueError(
-                        f"Calendar {calendar_id} not found with timezone {time_zone}"
-                    )
-                else:
-                    raise ValueError(f"Calendar {calendar_id} not found")
+                raise ValueError(f"Calendar {calendar_id} not found")
 
             # Get user's role on this calendar
             user_role = self._get_user_calendar_role(user_id, calendar)
