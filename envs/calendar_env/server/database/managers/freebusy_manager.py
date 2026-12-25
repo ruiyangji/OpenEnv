@@ -36,9 +36,17 @@ class FreeBusyManager:
         init_database(database_id)
 
     def _parse_datetime_string(self, datetime_str: str) -> datetime:
-        """Parse ISO datetime string to datetime object"""
+        """Parse an ISO datetime string to naive UTC, the form events are stored in.
+
+        The database keeps no offset, so query bounds have to be naive before
+        they are compared with event times. A value without an offset is read
+        as UTC.
+        """
         try:
-            return parser.isoparse(datetime_str.replace("Z", "+00:00"))
+            parsed = parser.isoparse(datetime_str.replace("Z", "+00:00"))
+            if parsed.tzinfo is not None:
+                parsed = parsed.astimezone(timezone.utc).replace(tzinfo=None)
+            return parsed
         except Exception as e:
             logger.error(f"Error parsing datetime string {datetime_str}: {e}")
             raise ValueError(f"Invalid datetime format: {datetime_str}")
@@ -160,7 +168,8 @@ class FreeBusyManager:
 
                     busy_periods.append(
                         TimePeriod(
-                            start=period_start.isoformat(), end=period_end.isoformat()
+                            start=period_start.isoformat() + "Z",
+                            end=period_end.isoformat() + "Z",
                         )
                     )
 
