@@ -1317,8 +1317,6 @@ class EventManager:
             # Apply other filters
             if not show_deleted:
                 query = query.filter(Event.status != "cancelled")
-            else:
-                query = query.filter(Event.status == "cancelled")
 
             if time_min:
                 time_min_dt = self._parse_datetime_string(time_min)
